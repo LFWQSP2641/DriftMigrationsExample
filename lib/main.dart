@@ -54,6 +54,7 @@ class _MyHomePageState extends State<MyHomePage> {
       PeopleCompanion(
         name: Value('John Doe'),
         age: Value(30),
+        description: Value("A new person"),
       ),
     );
   }

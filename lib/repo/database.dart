@@ -20,10 +20,10 @@ LazyDatabase _openConnection() {
 
 @DriftDatabase(tables: [People])
 class AppDatabase extends _$AppDatabase {
-  AppDatabase([QueryExecutor? e]): super(e ?? _openConnection());
+  AppDatabase([QueryExecutor? e]) : super(e ?? _openConnection());
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration {
@@ -31,7 +31,20 @@ class AppDatabase extends _$AppDatabase {
       onUpgrade: stepByStep(
         from1To2: (m, schema) async {
           await m.addColumn(schema.people, schema.people.description);
-        }),
+        },
+        from2To3: (m, schema) async {
+          await m.alterTable(
+            TableMigration(
+              schema.people,
+              columnTransformer: {
+                schema.people.description: const CustomExpression(
+                  'CAST(description AS TEXT)',
+                ),
+              },
+            ),
+          );
+        },
+      ),
     );
   }
 }
