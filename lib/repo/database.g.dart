@@ -43,8 +43,19 @@ class $PeopleTable extends People with TableInfo<$PeopleTable, PeopleData> {
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _descriptionMeta = const VerificationMeta(
+    'description',
+  );
   @override
-  List<GeneratedColumn> get $columns => [id, name, age];
+  late final GeneratedColumn<int> description = GeneratedColumn<int>(
+    'description',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, name, age, description];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -74,6 +85,15 @@ class $PeopleTable extends People with TableInfo<$PeopleTable, PeopleData> {
         age.isAcceptableOrUnknown(data['age']!, _ageMeta),
       );
     }
+    if (data.containsKey('description')) {
+      context.handle(
+        _descriptionMeta,
+        description.isAcceptableOrUnknown(
+          data['description']!,
+          _descriptionMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -95,6 +115,10 @@ class $PeopleTable extends People with TableInfo<$PeopleTable, PeopleData> {
         DriftSqlType.int,
         data['${effectivePrefix}age'],
       ),
+      description: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}description'],
+      ),
     );
   }
 
@@ -108,7 +132,13 @@ class PeopleData extends DataClass implements Insertable<PeopleData> {
   final int id;
   final String name;
   final int? age;
-  const PeopleData({required this.id, required this.name, this.age});
+  final int? description;
+  const PeopleData({
+    required this.id,
+    required this.name,
+    this.age,
+    this.description,
+  });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -116,6 +146,9 @@ class PeopleData extends DataClass implements Insertable<PeopleData> {
     map['name'] = Variable<String>(name);
     if (!nullToAbsent || age != null) {
       map['age'] = Variable<int>(age);
+    }
+    if (!nullToAbsent || description != null) {
+      map['description'] = Variable<int>(description);
     }
     return map;
   }
@@ -125,6 +158,9 @@ class PeopleData extends DataClass implements Insertable<PeopleData> {
       id: Value(id),
       name: Value(name),
       age: age == null && nullToAbsent ? const Value.absent() : Value(age),
+      description: description == null && nullToAbsent
+          ? const Value.absent()
+          : Value(description),
     );
   }
 
@@ -137,6 +173,7 @@ class PeopleData extends DataClass implements Insertable<PeopleData> {
       id: serializer.fromJson<int>(json['id']),
       name: serializer.fromJson<String>(json['name']),
       age: serializer.fromJson<int?>(json['age']),
+      description: serializer.fromJson<int?>(json['description']),
     );
   }
   @override
@@ -146,6 +183,7 @@ class PeopleData extends DataClass implements Insertable<PeopleData> {
       'id': serializer.toJson<int>(id),
       'name': serializer.toJson<String>(name),
       'age': serializer.toJson<int?>(age),
+      'description': serializer.toJson<int?>(description),
     };
   }
 
@@ -153,16 +191,21 @@ class PeopleData extends DataClass implements Insertable<PeopleData> {
     int? id,
     String? name,
     Value<int?> age = const Value.absent(),
+    Value<int?> description = const Value.absent(),
   }) => PeopleData(
     id: id ?? this.id,
     name: name ?? this.name,
     age: age.present ? age.value : this.age,
+    description: description.present ? description.value : this.description,
   );
   PeopleData copyWithCompanion(PeopleCompanion data) {
     return PeopleData(
       id: data.id.present ? data.id.value : this.id,
       name: data.name.present ? data.name.value : this.name,
       age: data.age.present ? data.age.value : this.age,
+      description: data.description.present
+          ? data.description.value
+          : this.description,
     );
   }
 
@@ -171,45 +214,52 @@ class PeopleData extends DataClass implements Insertable<PeopleData> {
     return (StringBuffer('PeopleData(')
           ..write('id: $id, ')
           ..write('name: $name, ')
-          ..write('age: $age')
+          ..write('age: $age, ')
+          ..write('description: $description')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, name, age);
+  int get hashCode => Object.hash(id, name, age, description);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is PeopleData &&
           other.id == this.id &&
           other.name == this.name &&
-          other.age == this.age);
+          other.age == this.age &&
+          other.description == this.description);
 }
 
 class PeopleCompanion extends UpdateCompanion<PeopleData> {
   final Value<int> id;
   final Value<String> name;
   final Value<int?> age;
+  final Value<int?> description;
   const PeopleCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
     this.age = const Value.absent(),
+    this.description = const Value.absent(),
   });
   PeopleCompanion.insert({
     this.id = const Value.absent(),
     required String name,
     this.age = const Value.absent(),
+    this.description = const Value.absent(),
   }) : name = Value(name);
   static Insertable<PeopleData> custom({
     Expression<int>? id,
     Expression<String>? name,
     Expression<int>? age,
+    Expression<int>? description,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (name != null) 'name': name,
       if (age != null) 'age': age,
+      if (description != null) 'description': description,
     });
   }
 
@@ -217,11 +267,13 @@ class PeopleCompanion extends UpdateCompanion<PeopleData> {
     Value<int>? id,
     Value<String>? name,
     Value<int?>? age,
+    Value<int?>? description,
   }) {
     return PeopleCompanion(
       id: id ?? this.id,
       name: name ?? this.name,
       age: age ?? this.age,
+      description: description ?? this.description,
     );
   }
 
@@ -237,6 +289,9 @@ class PeopleCompanion extends UpdateCompanion<PeopleData> {
     if (age.present) {
       map['age'] = Variable<int>(age.value);
     }
+    if (description.present) {
+      map['description'] = Variable<int>(description.value);
+    }
     return map;
   }
 
@@ -245,7 +300,8 @@ class PeopleCompanion extends UpdateCompanion<PeopleData> {
     return (StringBuffer('PeopleCompanion(')
           ..write('id: $id, ')
           ..write('name: $name, ')
-          ..write('age: $age')
+          ..write('age: $age, ')
+          ..write('description: $description')
           ..write(')'))
         .toString();
   }
@@ -267,12 +323,14 @@ typedef $$PeopleTableCreateCompanionBuilder =
       Value<int> id,
       required String name,
       Value<int?> age,
+      Value<int?> description,
     });
 typedef $$PeopleTableUpdateCompanionBuilder =
     PeopleCompanion Function({
       Value<int> id,
       Value<String> name,
       Value<int?> age,
+      Value<int?> description,
     });
 
 class $$PeopleTableFilterComposer
@@ -296,6 +354,11 @@ class $$PeopleTableFilterComposer
 
   ColumnFilters<int> get age => $composableBuilder(
     column: $table.age,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get description => $composableBuilder(
+    column: $table.description,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -323,6 +386,11 @@ class $$PeopleTableOrderingComposer
     column: $table.age,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$PeopleTableAnnotationComposer
@@ -342,6 +410,11 @@ class $$PeopleTableAnnotationComposer
 
   GeneratedColumn<int> get age =>
       $composableBuilder(column: $table.age, builder: (column) => column);
+
+  GeneratedColumn<int> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => column,
+  );
 }
 
 class $$PeopleTableTableManager
@@ -375,13 +448,25 @@ class $$PeopleTableTableManager
                 Value<int> id = const Value.absent(),
                 Value<String> name = const Value.absent(),
                 Value<int?> age = const Value.absent(),
-              }) => PeopleCompanion(id: id, name: name, age: age),
+                Value<int?> description = const Value.absent(),
+              }) => PeopleCompanion(
+                id: id,
+                name: name,
+                age: age,
+                description: description,
+              ),
           createCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
                 required String name,
                 Value<int?> age = const Value.absent(),
-              }) => PeopleCompanion.insert(id: id, name: name, age: age),
+                Value<int?> description = const Value.absent(),
+              }) => PeopleCompanion.insert(
+                id: id,
+                name: name,
+                age: age,
+                description: description,
+              ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
               .toList(),

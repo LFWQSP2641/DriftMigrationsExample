@@ -3,6 +3,7 @@ import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:driftmigrations/model/people.dart';
 import 'package:path_provider/path_provider.dart';
+import 'database.steps.dart';
 
 part 'database.g.dart';
 
@@ -19,8 +20,18 @@ LazyDatabase _openConnection() {
 
 @DriftDatabase(tables: [People])
 class AppDatabase extends _$AppDatabase {
-  AppDatabase() : super(_openConnection());
+  AppDatabase([QueryExecutor? e]): super(e ?? _openConnection());
 
   @override
   int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration {
+    return MigrationStrategy(
+      onUpgrade: stepByStep(
+        from1To2: (m, schema) async {
+          await m.addColumn(schema.people, schema.people.description);
+        }),
+    );
+  }
 }
