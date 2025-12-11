@@ -50,13 +50,15 @@ class _MyHomePageState extends State<MyHomePage> {
   final AppDatabase _database = AppDatabase();
 
   Future _addPerson() async {
-    await _database.into(_database.people).insert(
-      PeopleCompanion(
-        name: Value('John Doe'),
-        age: Value(30),
-        description: Value("A new person"),
-      ),
-    );
+    await _database
+        .into(_database.people)
+        .insert(
+          PeopleCompanion(
+            name: Value('John Doe'),
+            age: Value(30),
+            description: Value("A new person"),
+          ),
+        );
   }
 
   Future<List<PeopleData>> _getPeople() async {
@@ -92,7 +94,10 @@ class _MyHomePageState extends State<MyHomePage> {
                         final person = people[index];
                         return ListTile(
                           title: Text(person.name),
-                          subtitle: Text('Age: ${person.age ?? 'N/A'}'),
+                          subtitle: Text(
+                            'Age: ${person.age ?? 'N/A'}\n'
+                            'Description: ${person.description ?? 'N/A'}',
+                          ),
                         );
                       },
                     );
